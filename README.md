@@ -1,104 +1,78 @@
-# 📊 Data Mining Project — Clustering & Claim Prediction (CART, RF, ANN)
+# Customer Segmentation and Insurance Claim Prediction in Python: K-Means, Hierarchical Clustering, CART, Random Forest and ANN
 
-This project consists of two major data mining tasks:
-1. **Customer Segmentation using Clustering**  
-2. **Insurance Claim Prediction using CART, Random Forest, and ANN**
-
-Both parts follow complete data-mining workflows: EDA, preprocessing, model development, evaluation, and business recommendations.
+**A two-part data mining project. Part 1 segments 210 credit-card customers with hierarchical, agglomerative and K-Means clustering and suggests a promotion strategy per segment. Part 2 predicts travel-insurance claims for about 3,000 policies with CART, Random Forest and a neural network (MLP), and Random Forest wins with 78% accuracy and 0.814 AUC.**
 
 ---
 
-# 🧩 Problem 1 — Customer Segmentation (Clustering)
+## What this project does
 
-A leading bank wants to segment 210 credit-card users based on spending behavior, advance payments, balance, credit limits, and payment habits. Goal: **define clusters and recommend targeted promotional strategies.**
+| Part | Data | Goal | Methods |
+|---|---|---|---|
+| 1 | `bank_marketing_part1_Data.csv`: 210 customers × 7 (spending, advance payments, current balance, credit limit, min payment…) | Find customer segments and target offers | StandardScaler, Ward dendrogram, agglomerative clustering, K-Means with elbow and silhouette |
+| 2 | `insurance_part2_data.csv`: 3,000 tour-insurance policies (2,861 after removing duplicates): agency, type, product, destination, commission, sales, duration, age | Predict `Claimed` (Yes/No) | Encoding, 70/30 split, CART, Random Forest, MLPClassifier, tuned with GridSearchCV |
 
-### 🔍 Steps Performed
+## Workflow
 
-#### **1. Exploratory Data Analysis**
-- Checked missing values, duplicates (none found)  
-- Summary statistics & skewness  
-- Frequency plots, boxplots for outlier detection  
-- Correlation matrix & pairplot  
-- Identified strong correlations among *spending*, *advance payments*, *current balance*, and *credit limit*
+```mermaid
+flowchart LR
+    subgraph P1["Part 1 · Clustering"]
+        B[bank data] --> S1[EDA + scaling] --> H["Hierarchical (Ward)<br/>dendrogram"] & K["K-Means<br/>elbow + silhouette"] --> SEG["2 segments<br/>→ offers"]
+    end
+    subgraph P2["Part 2 · Classification"]
+        I[insurance data] --> S2["EDA · drop duplicates<br/>encode · 70/30 split"] --> CART & RF["Random Forest 🏆"] & ANN["ANN (MLP)"] --> CMP["Accuracy · recall · AUC"]
+    end
+```
 
-#### **2. Scaling**
-- StandardScaler (z-score) applied  
-- Required because features exist on very different scales
+## Prerequisites
 
-#### **3. Hierarchical Clustering**
-- Ward linkages + dendrogram  
-- Optimum clusters: **2**  
-- Cluster Characteristics:  
-  - **Cluster 1:** High spending, high advance payments, high credit limit  
-  - **Cluster 2:** Low spending, lower credit limit, moderate payment behavior
+- Python 3.9+ and Jupyter
+- `pandas`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`
 
-#### **4. Agglomerative Clustering**
-- Also produced **2 clusters**  
-- Results consistent with hierarchical approach
+## Setup and run
 
-#### **5. K-Means Clustering**
-- Elbow curve + silhouette score → **k = 2**  
-- Cluster Profiles:  
-  - **Cluster 0:** Low spending, low credit limit  
-  - **Cluster 1:** High spending, high credit limit, good payment history
+```bash
+git clone https://github.com/deept-agl/data-mining-clustering-and-classification.git
+cd data-mining-clustering-and-classification
+pip install pandas numpy scipy scikit-learn matplotlib seaborn jupyter
+jupyter notebook DM_Project_DeeptiAgrawal.ipynb
+```
 
-### 🧠 Business Insights & Recommendations
-- **High-value users:** Offer premium cards, increase limits, loyalty rewards  
-- **Low-value users:** Encourage spending via cashback, utility-bill benefits  
-- Avoid raising limits for low-spending users (higher risk)  
+Both CSVs are in the repo and the notebook reads them from the same folder. The written report is `DM_ProjectReport_DeeptiAgrawal.docx`.
 
----
+## Results
 
-# 🛡️ Problem 2 — Insurance Claim Prediction (CART, RF, ANN)
+**Clustering:** every method agrees on **2 segments**.
+- High spenders with high advance payments and credit limits → premium cards, higher limits, loyalty rewards.
+- Low spenders with lower limits → cashback and utility-bill offers; don't raise their limits.
 
-An insurance firm wants to predict claim status using **tour details of 3000 users** (2861 after removing duplicates). Features include agency, product, destination, commission, sales, duration, and age.
+**Claim prediction (test set)**
 
-### 🔍 Steps Performed
+| Model | Accuracy | Recall | AUC |
+|---|---|---|---|
+| CART | 77% | 52% | 0.791 |
+| Neural network | 76% | 50% | 0.804 |
+| **Random Forest** | **78%** | **58%** | **0.814** |
 
-#### **1. EDA**
-- Removed 139 duplicates  
-- Dropped “Channel” due to extremely low offline records  
-- Visualized distributions, boxplots, count plots  
-- Multivariate patterns:  
-  - C2B agency sells the most plans (Gold/Silver)  
-  - High sales for Asia region  
-  - Sales and commission show strong correlation (0.76)
+Claims are highest for airline agencies with Gold and Silver plans. Most sales are online.
 
-#### **2. Preprocessing**
-- Converted categorical variables to numeric  
-- Train–test split: **70% / 30%**
+## Troubleshooting
 
-#### **3. Models Built**
-1. **CART (Decision Tree)**  
-2. **Random Forest**  
-3. **Artificial Neural Network (MLPClassifier)**  
-All models tuned using GridSearchCV.
+| Problem | Fix |
+|---|---|
+| Scores differ a bit from the table | Set `random_state` in the split and the models for repeatable results. |
+| MLP convergence warning | Raise `max_iter` or scale the features before the MLP. |
 
-#### **4. Model Performance Summary**
+## What you'll learn
 
-| Model | Test Accuracy | Test Recall | AUC |
-|-------|--------------|-------------|------|
-| CART | 77% | 52% | 79.1% |
-| Neural Network | 76% | 50% | 80.4% |
-| **Random Forest (Best)** | **78%** | **58%** | **81.4%** |
+- Scaling before distance-based clustering, and picking k with elbow and silhouette
+- Reading dendrograms
+- Tuning tree models and neural networks with GridSearchCV, and comparing with ROC/AUC
+## More from DeeptiBuilds
 
-### 🏆 Final Model
-**Random Forest** — best overall accuracy, precision, recall, and AUC; most stable on train and test.
+I build real Snowflake, data engineering and Gen AI projects every week and share the code here.
 
-### 🧠 Business Insights & Recommendations
-- Claims highest for **Airlines + Gold/Silver plans**  
-- C2B agency drives most sales but only sells for Asia → expand destinations  
-- JZI sells only Bronze plans → needs product training and upsell strategy  
-- Promote online channels (vast majority prefer online booking)  
-- Use model predictions to upsell insurance based on predicted claim probability  
+[![YouTube](https://img.shields.io/badge/YouTube-@DeeptiBuilds-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@DeeptiBuilds)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Deepti%20Agrawal-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/deeptiagrawal29)
+[![Medium](https://img.shields.io/badge/Medium-Articles-000000?style=for-the-badge&logo=medium&logoColor=white)](https://medium.com/@deepti.agl2912)
 
----
-
-## 🛠️ Tools & Libraries
-- Python  
-- Pandas, NumPy  
-- Scikit-Learn  
-- Matplotlib, Seaborn  
-- Scipy  
-
-⭐ *If you found this project useful, consider starring the repo!*
+If this helped, a ⭐ on the repo helps other people find it.
